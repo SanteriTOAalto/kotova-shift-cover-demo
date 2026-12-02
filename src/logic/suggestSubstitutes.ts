@@ -1,9 +1,12 @@
 import type { Area, Cleaner, Shift, Site } from '../types'
 import { findConflicts, type Conflict } from './findConflicts'
-import { isWorked, shiftMinutes } from './schedule'
+import { isWorked, shiftMinutes, toMinutes } from './schedule'
 
 /** Same area outweighs any amount of remaining hours (a day is at most 24 h = 1440 min). */
 const SAME_AREA_BONUS = 10000
+
+/** Soft travel warning when the gap to an adjacent different-area shift is shorter than this. */
+export const TIGHT_TRAVEL_GAP_MINUTES = 45
 
 export type FitReason =
   | { code: 'free_at'; start: string; end: string }
@@ -12,6 +15,14 @@ export type FitReason =
   | { code: 'same_area'; area: Area }
   | { code: 'different_area'; cleanerArea: Area; siteArea: Area }
   | { code: 'hours_left'; remainingMinutes: number }
+
+/** Soft warnings: never invalidate a candidate or block assign. */
+export type SoftWarning = {
+  code: 'tight_travel'
+  gapMinutes: number
+  fromArea: Area
+  toArea: Area
+}
 
 export interface Suggestion {
   cleanerId: string
@@ -24,6 +35,8 @@ export interface Suggestion {
   remainingMinutes: number
   /** Structured reasons when valid. */
   reasons: FitReason[]
+  /** Soft cautions (e.g. tight travel). Empty when invalid or none apply. */
+  warnings: SoftWarning[]
   /** Structured conflicts when invalid. */
   conflicts: Conflict[]
 }
@@ -39,10 +52,72 @@ export interface SubstituteResult {
 }
 
 /**
+ * Soft warning when a previous/next same-day shift is in another area and the gap is short.
+ * Same area never warns. Does not affect validity or ranking.
+ */
+export function findTightTravelWarnings(
+  taken: Shift,
+  otherShifts: Shift[],
+  sites: Site[],
+  gapLimitMinutes: number = TIGHT_TRAVEL_GAP_MINUTES,
+): SoftWarning[] {
+  const takenSite = sites.find((s) => s.id === taken.siteId)
+  if (!takenSite) return []
+
+  const takenStart = toMinutes(taken.start)
+  const takenEnd = toMinutes(taken.end)
+  const sameDay = otherShifts.filter(
+    (s) => s.cleanerId === taken.cleanerId && s.date === taken.date && isWorked(s),
+  )
+
+  const previous = sameDay
+    .filter((s) => toMinutes(s.end) <= takenStart)
+    .sort((a, b) => toMinutes(b.end) - toMinutes(a.end))[0]
+  const next = sameDay
+    .filter((s) => toMinutes(s.start) >= takenEnd)
+    .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))[0]
+
+  const warnings: SoftWarning[] = []
+
+  if (previous) {
+    const previousSite = sites.find((s) => s.id === previous.siteId)
+    if (previousSite && previousSite.area !== takenSite.area) {
+      const gapMinutes = takenStart - toMinutes(previous.end)
+      if (gapMinutes < gapLimitMinutes) {
+        warnings.push({
+          code: 'tight_travel',
+          gapMinutes,
+          fromArea: previousSite.area,
+          toArea: takenSite.area,
+        })
+      }
+    }
+  }
+
+  if (next) {
+    const nextSite = sites.find((s) => s.id === next.siteId)
+    if (nextSite && nextSite.area !== takenSite.area) {
+      const gapMinutes = toMinutes(next.start) - takenEnd
+      if (gapMinutes < gapLimitMinutes) {
+        warnings.push({
+          code: 'tight_travel',
+          gapMinutes,
+          fromArea: takenSite.area,
+          toArea: nextSite.area,
+        })
+      }
+    }
+  }
+
+  return warnings
+}
+
+/**
  * Ranks every other cleaner as a substitute for the shift.
  *
  * A candidate is valid when they have the key (if required), are free at that time and stay within
  * maxHoursPerDay. Valid candidates are ranked by: same area first, then most remaining hours.
+ * Soft warnings (tight travel) never invalidate a candidate.
  */
 export function suggestSubstitutes(
   shift: Shift,
@@ -81,6 +156,8 @@ export function suggestSubstitutes(
           ]
         : []
 
+      const warnings = valid ? findTightTravelWarnings(taken, otherShifts, sites) : []
+
       return {
         cleanerId: cleaner.id,
         valid,
@@ -88,6 +165,7 @@ export function suggestSubstitutes(
         sameArea,
         remainingMinutes,
         reasons,
+        warnings,
         conflicts,
       }
     })

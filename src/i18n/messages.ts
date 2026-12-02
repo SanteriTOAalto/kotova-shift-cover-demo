@@ -43,6 +43,7 @@ export interface Messages {
   sameArea: (area: string) => string
   differentArea: (cleanerArea: string, siteArea: string) => string
   hoursLeft: (amount: string) => string
+  tightTravel: (gapMinutes: number, fromArea: string, toArea: string) => string
   missingKey: (cleaner: string, site: string) => string
   overlap: (cleaner: string, aStart: string, aEnd: string, bStart: string, bEnd: string) => string
   overtime: (cleaner: string, worked: string, max: number) => string
@@ -90,6 +91,8 @@ const fi: Messages = {
   sameArea: (area) => `Sama alue (${area}).`,
   differentArea: (cleanerArea, siteArea) => `Eri alue (${cleanerArea}), kohde on ${siteArea}.`,
   hoursLeft: (amount) => `Päivän tunteja jää jäljelle ${amount}.`,
+  tightTravel: (gapMinutes, fromArea, toArea) =>
+    `Tiukka siirtymä: ${gapMinutes} min (${fromArea} → ${toArea}).`,
   missingKey: (cleaner, site) => `${cleaner}: ei avainta kohteeseen ${site}.`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: vuorot ${aStart}–${aEnd} ja ${bStart}–${bEnd} menevät päällekkäin.`,
@@ -143,6 +146,8 @@ const en: Messages = {
   sameArea: (area) => `Same area (${area}).`,
   differentArea: (cleanerArea, siteArea) => `Different area (${cleanerArea}), site is ${siteArea}.`,
   hoursLeft: (amount) => `${amount} remaining of the daily limit.`,
+  tightTravel: (gapMinutes, fromArea, toArea) =>
+    `Tight travel: ${gapMinutes} min (${fromArea} → ${toArea}).`,
   missingKey: (cleaner, site) => `${cleaner}: no key for ${site}.`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: shifts ${aStart}–${aEnd} and ${bStart}–${bEnd} overlap.`,

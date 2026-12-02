@@ -118,3 +118,22 @@ describe('suggestSubstitutes: no substitute', () => {
     expect(getShift('shift-02').status).toBe('planned')
   })
 })
+
+
+describe('suggestSubstitutes: soft warnings', () => {
+  it('adds tight_travel for a short cross-area gap without invalidating', () => {
+    // Kamppi ends 10:00 (Helsinki); siivoaja3 next is Sello 10:30 (Espoo) -> 30 min.
+    const siivoaja3 = suggest('shift-02').suggestions.find((s) => s.cleanerId === 'siivoaja3')!
+    expect(siivoaja3.valid).toBe(true)
+    expect(siivoaja3.warnings).toEqual([
+      { code: 'tight_travel', gapMinutes: 30, fromArea: 'Helsinki', toArea: 'Espoo' },
+    ])
+  })
+
+  it('does not warn for a short gap in the same area', () => {
+    // Forum starts 13:30; siivoaja2 previous is Itis ending 13:30 (both Helsinki).
+    const siivoaja2 = suggest('shift-04').suggestions.find((s) => s.cleanerId === 'siivoaja2')!
+    expect(siivoaja2.valid).toBe(true)
+    expect(siivoaja2.warnings).toEqual([])
+  })
+})

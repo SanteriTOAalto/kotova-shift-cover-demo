@@ -1,6 +1,6 @@
 import type { Conflict } from '../logic/findConflicts'
 import { formatMinutes } from '../logic/schedule'
-import type { FitReason, SubstituteResult } from '../logic/suggestSubstitutes'
+import type { FitReason, SoftWarning, SubstituteResult } from '../logic/suggestSubstitutes'
 import type { Messages } from './messages'
 
 export function formatConflict(
@@ -47,6 +47,13 @@ export function formatFitReason(
       return t.differentArea(reason.cleanerArea, reason.siteArea)
     case 'hours_left':
       return t.hoursLeft(formatMinutes(reason.remainingMinutes))
+  }
+}
+
+export function formatSoftWarning(warning: SoftWarning, t: Messages): string {
+  switch (warning.code) {
+    case 'tight_travel':
+      return t.tightTravel(warning.gapMinutes, warning.fromArea, warning.toArea)
   }
 }
 

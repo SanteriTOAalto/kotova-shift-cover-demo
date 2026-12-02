@@ -1,5 +1,10 @@
 import { cleanerName } from '../data/cleaners'
-import { formatConflict, formatFitReason, formatSubstituteSummary } from '../i18n/formatLogic'
+import {
+  formatConflict,
+  formatFitReason,
+  formatSoftWarning,
+  formatSubstituteSummary,
+} from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatMinutes } from '../logic/schedule'
 import type { SubstituteResult } from '../logic/suggestSubstitutes'
@@ -47,6 +52,14 @@ export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePa
                   return <li key={text}>{text}</li>
                 })}
               </ul>
+              {suggestion.warnings.length > 0 && (
+                <ul className="soft-warnings">
+                  {suggestion.warnings.map((warning) => {
+                    const text = formatSoftWarning(warning, t)
+                    return <li key={text}>{text}</li>
+                  })}
+                </ul>
+              )}
             </li>
           ))}
         </ol>

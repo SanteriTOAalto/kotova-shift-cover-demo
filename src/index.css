@@ -291,6 +291,19 @@ summary:focus-visible {
   color: var(--done);
 }
 
+.soft-warnings {
+  margin-top: 0.35rem;
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: var(--alert);
+}
+
+.soft-warnings li::before {
+  content: '! ';
+  font-weight: 700;
+}
+
 .none-found {
   padding: 0.75rem 1rem;
   border-radius: 6px;
