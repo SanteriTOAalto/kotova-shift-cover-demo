@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import type { Conflict } from '../logic/findConflicts'
+import type { FitReason, SubstituteResult } from '../logic/suggestSubstitutes'
+import { formatConflict, formatFitReason, formatSubstituteSummary } from './formatLogic'
+import { getMessages } from './messages'
+
+const t = getMessages('fi')
+
+describe('formatLogic (fi)', () => {
+  it('formats missing key, overlap and overtime', () => {
+    const missingKey: Conflict = {
+      type: 'missing_key',
+      cleanerId: 'siivoaja4',
+      shiftIds: ['x'],
+      siteId: 'sello',
+    }
+    expect(formatConflict(missingKey, 'Siivoaja4', 'Sello', t)).toContain('ei avainta')
+
+    const overlap: Conflict = {
+      type: 'overlap',
+      cleanerId: 'siivoaja3',
+      shiftIds: ['a', 'b'],
+      ranges: [
+        { start: '13:00', end: '15:00' },
+        { start: '13:30', end: '15:00' },
+      ],
+    }
+    expect(formatConflict(overlap, 'Siivoaja3', '', t)).toContain('päällekkäin')
+
+    const overtime: Conflict = {
+      type: 'overtime',
+      cleanerId: 'siivoaja2',
+      shiftIds: ['a'],
+      workedMinutes: 390,
+      maxHoursPerDay: 6,
+    }
+    expect(formatConflict(overtime, 'Siivoaja2', '', t)).toContain('ylittää')
+  })
+
+  it('formats fit reasons', () => {
+    const reasons: FitReason[] = [
+      { code: 'free_at', start: '13:30', end: '15:00' },
+      { code: 'same_area', area: 'Helsinki' },
+      { code: 'no_key_needed' },
+    ]
+    const text = reasons.map((r) => formatFitReason(r, 'Forum', t)).join(' ')
+    expect(text).toContain('Vapaa klo 13:30–15:00')
+    expect(text).toContain('Sama alue (Helsinki)')
+  })
+
+  it('formats the no-substitute summary', () => {
+    const result: SubstituteResult = {
+      shiftId: 'shift-14',
+      siteId: 'flamingo',
+      start: '11:30',
+      end: '15:00',
+      suggestions: [],
+      hasSuitable: false,
+    }
+    expect(formatSubstituteSummary(result, 'Flamingo', t)).toContain('Ei sopivaa sijaista')
+    expect(formatSubstituteSummary(result, 'Flamingo', t)).toContain('Flamingo')
+  })
+})

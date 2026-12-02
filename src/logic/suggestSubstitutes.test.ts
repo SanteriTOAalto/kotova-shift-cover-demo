@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest'
+import { cleaners } from '../data/cleaners'
+import { absenceScenarios } from '../data/scenarios'
+import { shifts } from '../data/shifts'
+import { sites } from '../data/sites'
+import type { Shift } from '../types'
+import { suggestSubstitutes } from './suggestSubstitutes'
+
+const getShift = (id: string) => shifts.find((s) => s.id === id)!
+const suggest = (shiftId: string, allShifts: Shift[] = shifts) =>
+  suggestSubstitutes(allShifts.find((s) => s.id === shiftId)!, allShifts, cleaners, sites)
+const validIds = (shiftId: string, allShifts: Shift[] = shifts) =>
+  suggest(shiftId, allShifts)
+    .suggestions.filter((s) => s.valid)
+    .map((s) => s.cleanerId)
+
+describe('suggestSubstitutes: seed scenarios', () => {
+  for (const scenario of absenceScenarios) {
+    for (const [shiftId, expected] of Object.entries(scenario.validSubstitutes)) {
+      it(`${shiftId} (${scenario.absentCleanerId} absent) has valid substitutes: ${expected.join(', ') || 'none'}`, () => {
+        expect([...validIds(shiftId)].sort()).toEqual([...expected].sort())
+      })
+    }
+  }
+
+  it('never suggests the absent cleaner and lists every other cleaner', () => {
+    const { suggestions } = suggest('shift-02')
+    expect(suggestions).toHaveLength(cleaners.length - 1)
+    expect(suggestions.map((s) => s.cleanerId)).not.toContain('siivoaja1')
+  })
+})
+
+describe('suggestSubstitutes: ranking', () => {
+  it('ranks valid candidates before invalid ones', () => {
+    const flags = suggest('shift-02').suggestions.map((s) => s.valid)
+    expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)))
+  })
+
+  it('prefers the same area, then more remaining hours', () => {
+    const [first, second, third] = suggest('shift-02').suggestions
+    expect(first).toMatchObject({ cleanerId: 'siivoaja7', sameArea: true, remainingMinutes: 270 })
+    expect(second).toMatchObject({ cleanerId: 'siivoaja3', remainingMinutes: 120 })
+    expect(third).toMatchObject({ cleanerId: 'siivoaja6', remainingMinutes: 120 })
+  })
+
+  it('prefers the same area over more remaining hours on Forum', () => {
+    const [first, second] = suggest('shift-04').suggestions
+    expect(first).toMatchObject({ cleanerId: 'siivoaja2', sameArea: true, remainingMinutes: 0 })
+    expect(second).toMatchObject({ cleanerId: 'siivoaja4', sameArea: false, remainingMinutes: 90 })
+  })
+
+  it('returns structured fit reasons without locale strings', () => {
+    const [best] = suggest('shift-04').suggestions
+    expect(best.conflicts).toEqual([])
+    expect(best.reasons).toEqual(
+      expect.arrayContaining([
+        { code: 'same_area', area: 'Helsinki' },
+        { code: 'free_at', start: '13:30', end: '15:00' },
+        { code: 'no_key_needed' },
+      ]),
+    )
+  })
+})
+
+describe('suggestSubstitutes: conflicts', () => {
+  it('reports overlap as structured conflict', () => {
+    const siivoaja3 = suggest('shift-04').suggestions.find((s) => s.cleanerId === 'siivoaja3')!
+    expect(siivoaja3.valid).toBe(false)
+    expect(siivoaja3.conflicts.some((c) => c.type === 'overlap')).toBe(true)
+  })
+
+  it('reports overtime as structured conflict', () => {
+    const extra: Shift = {
+      id: 'extra',
+      siteId: 'itis',
+      cleanerId: 'siivoaja2',
+      date: '2026-12-07',
+      start: '16:00',
+      end: '17:30',
+      status: 'planned',
+    }
+    const result = suggest('shift-04', [...shifts, extra])
+    const siivoaja2 = result.suggestions.find((s) => s.cleanerId === 'siivoaja2')!
+    expect(siivoaja2.valid).toBe(false)
+    expect(siivoaja2.conflicts.some((c) => c.type === 'overtime')).toBe(true)
+    expect(validIds('shift-04', [...shifts, extra])).toEqual(['siivoaja4'])
+  })
+
+  it('reports missing key as structured conflict', () => {
+    const siivoaja2 = suggest('shift-03').suggestions.find((s) => s.cleanerId === 'siivoaja2')!
+    const siivoaja3 = suggest('shift-03').suggestions.find((s) => s.cleanerId === 'siivoaja3')!
+    expect(siivoaja2.conflicts.some((c) => c.type === 'missing_key')).toBe(true)
+    expect(siivoaja3.conflicts.some((c) => c.type === 'missing_key')).toBe(true)
+  })
+})
+
+describe('suggestSubstitutes: no substitute', () => {
+  it('marks Flamingo as having no suitable substitute', () => {
+    const result = suggest('shift-14')
+    expect(result.hasSuitable).toBe(false)
+    expect(result.siteId).toBe('flamingo')
+    expect(result.suggestions.every((s) => !s.valid)).toBe(true)
+  })
+
+  it('keeps key and overlap near misses as conflicts', () => {
+    const { suggestions } = suggest('shift-14')
+    const siivoaja3 = suggestions.find((s) => s.cleanerId === 'siivoaja3')!
+    const siivoaja6 = suggestions.find((s) => s.cleanerId === 'siivoaja6')!
+    expect(siivoaja3.conflicts.some((c) => c.type === 'missing_key')).toBe(true)
+    expect(siivoaja6.conflicts.some((c) => c.type === 'overlap')).toBe(true)
+  })
+
+  it('still works when the shift is already marked uncovered', () => {
+    const uncovered = shifts.map((s) =>
+      s.id === 'shift-02' ? { ...s, status: 'uncovered' as const } : s,
+    )
+    expect(validIds('shift-02', uncovered).sort()).toEqual(['siivoaja3', 'siivoaja6', 'siivoaja7'])
+    expect(getShift('shift-02').status).toBe('planned')
+  })
+})
