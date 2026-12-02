@@ -7,15 +7,7 @@ import { getMessages } from './messages'
 const t = getMessages('fi')
 
 describe('formatLogic (fi)', () => {
-  it('formats missing key, overlap and overtime', () => {
-    const missingKey: Conflict = {
-      type: 'missing_key',
-      cleanerId: 'siivoaja4',
-      shiftIds: ['x'],
-      siteId: 'sello',
-    }
-    expect(formatConflict(missingKey, 'Siivoaja4', 'Sello', t)).toContain('ei avainta')
-
+  it('formats overlap and overtime', () => {
     const overlap: Conflict = {
       type: 'overlap',
       cleanerId: 'siivoaja3',
@@ -25,7 +17,7 @@ describe('formatLogic (fi)', () => {
         { start: '13:30', end: '15:00' },
       ],
     }
-    expect(formatConflict(overlap, 'Siivoaja3', '', t)).toContain('päällekkäin')
+    expect(formatConflict(overlap, 'Siivoaja3', t)).toContain('päällekkäin')
 
     const overtime: Conflict = {
       type: 'overtime',
@@ -34,7 +26,7 @@ describe('formatLogic (fi)', () => {
       workedMinutes: 390,
       maxHoursPerDay: 6,
     }
-    expect(formatConflict(overtime, 'Siivoaja2', '', t)).toContain('ylittää')
+    expect(formatConflict(overtime, 'Siivoaja2', t)).toContain('ylittää')
   })
 
   it('formats fit reasons', () => {
@@ -51,6 +43,7 @@ describe('formatLogic (fi)', () => {
   it('formats tight_travel soft warning', () => {
     const text = formatSoftWarning(
       { code: 'tight_travel', gapMinutes: 30, fromArea: 'Helsinki', toArea: 'Espoo' },
+      'Kamppi Keskus',
       t,
     )
     expect(text).toContain('Tiukka siirtymä')
@@ -58,6 +51,12 @@ describe('formatLogic (fi)', () => {
     expect(getMessages('en').tightTravel(30, 'Helsinki', 'Espoo')).toContain('Tight travel')
   })
 
+  it('formats not_usual_site soft warning', () => {
+    const text = formatSoftWarning({ code: 'not_usual_site', siteId: 'kamppi' }, 'Kamppi Keskus', t)
+    expect(text).toContain('Ei vakio kohde')
+    expect(text).toContain('Kamppi Keskus')
+    expect(getMessages('en').notUsualSite('Kamppi Keskus')).toContain('Not a usual site')
+  })
 
   it('formats the no-substitute summary', () => {
     const result: SubstituteResult = {

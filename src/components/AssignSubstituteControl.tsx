@@ -7,6 +7,7 @@ import type { Suggestion } from '../logic/suggestSubstitutes'
 
 interface AssignSubstituteControlProps {
   shiftId: string
+  siteName: string
   validSuggestions: Suggestion[]
   canDelay: boolean
   onAssign: (shiftId: string, cleanerId: string) => void
@@ -15,6 +16,7 @@ interface AssignSubstituteControlProps {
 
 export function AssignSubstituteControl({
   shiftId,
+  siteName,
   validSuggestions,
   canDelay,
   onAssign,
@@ -73,7 +75,7 @@ export function AssignSubstituteControl({
       {selected && selected.warnings.length > 0 && (
         <ul className="soft-warnings">
           {selected.warnings.map((warning) => {
-            const text = formatSoftWarning(warning, t)
+            const text = formatSoftWarning(warning, siteName, t)
             return <li key={text}>{text}</li>
           })}
         </ul>

@@ -52,18 +52,11 @@ describe('findConflicts', () => {
     expect(conflictsWith([extraShift({})])).toEqual([])
   })
 
-  it('finds a missing key', () => {
+  it('does not treat a missing key as a hard conflict', () => {
     const result = conflictsWith([
       extraShift({ cleanerId: 'siivoaja4', siteId: 'sello', start: '14:00', end: '16:00' }),
     ])
-    expect(result).toEqual([
-      {
-        type: 'missing_key',
-        cleanerId: 'siivoaja4',
-        shiftIds: ['extra'],
-        siteId: 'sello',
-      },
-    ])
+    expect(result).toEqual([])
   })
 
   it('ignores uncovered shifts', () => {

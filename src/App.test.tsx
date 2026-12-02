@@ -120,8 +120,9 @@ describe('App UI', () => {
     }
 
     expect(within(flamingoPanel).getByText(/alun perin Siivoaja5/)).toHaveTextContent('15:30–19:00')
-    expect(within(flamingoPanel).getByRole('button', { name: 'Vahvista sijainen' })).toBeInTheDocument()
+    expect(within(flamingoPanel).getAllByRole('button', { name: 'Vahvista sijainen' }).length).toBeGreaterThan(0)
     expect(within(flamingoPanel).getByText('Siivoaja6')).toBeInTheDocument()
+    expect(within(flamingoPanel).getAllByText(/Ei vakio kohde \(Flamingo\)/).length).toBeGreaterThan(0)
   })
 
   it('toggles the UI language to English', async () => {

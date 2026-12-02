@@ -17,12 +17,17 @@ export type FitReason =
   | { code: 'hours_left'; remainingMinutes: number }
 
 /** Soft warnings: never invalidate a candidate or block assign. */
-export type SoftWarning = {
-  code: 'tight_travel'
-  gapMinutes: number
-  fromArea: Area
-  toArea: Area
-}
+export type SoftWarning =
+  | {
+      code: 'tight_travel'
+      gapMinutes: number
+      fromArea: Area
+      toArea: Area
+    }
+  | {
+      code: 'not_usual_site'
+      siteId: string
+    }
 
 export interface Suggestion {
   cleanerId: string
@@ -113,11 +118,22 @@ export function findTightTravelWarnings(
 }
 
 /**
+ * Soft warning when the site needs a key the cleaner does not have (not a usual site).
+ * Does not affect validity or ranking.
+ */
+export function findNotUsualSiteWarning(cleaner: Cleaner, site: Site): SoftWarning | null {
+  if (site.requiresKey && !cleaner.keys.includes(site.id)) {
+    return { code: 'not_usual_site', siteId: site.id }
+  }
+  return null
+}
+
+/**
  * Ranks every other cleaner as a substitute for the shift.
  *
- * A candidate is valid when they have the key (if required), are free at that time and stay within
- * maxHoursPerDay. Valid candidates are ranked by: same area first, then most remaining hours.
- * Soft warnings (tight travel) never invalidate a candidate.
+ * A candidate is valid when they are free at that time and stay within maxHoursPerDay.
+ * Missing a site key is a soft warning only (not a usual site). Valid candidates are ranked by:
+ * same area first, then most remaining hours. Soft warnings never invalidate a candidate.
  */
 export function suggestSubstitutes(
   shift: Shift,
@@ -144,11 +160,18 @@ export function suggestSubstitutes(
       const remainingMinutes = cleaner.maxHoursPerDay * 60 - workedMinutes
       const sameArea = cleaner.area === site.area
       const valid = conflicts.length === 0
+      const hasKey = cleaner.keys.includes(site.id)
+
+      const keyReason: FitReason | null = !site.requiresKey
+        ? { code: 'no_key_needed' }
+        : hasKey
+          ? { code: 'has_key', siteId: site.id }
+          : null
 
       const reasons: FitReason[] = valid
         ? [
             { code: 'free_at', start: shift.start, end: shift.end },
-            site.requiresKey ? { code: 'has_key', siteId: site.id } : { code: 'no_key_needed' },
+            ...(keyReason ? [keyReason] : []),
             sameArea
               ? { code: 'same_area', area: site.area }
               : { code: 'different_area', cleanerArea: cleaner.area, siteArea: site.area },
@@ -156,7 +179,12 @@ export function suggestSubstitutes(
           ]
         : []
 
-      const warnings = valid ? findTightTravelWarnings(taken, otherShifts, sites) : []
+      const warnings: SoftWarning[] = []
+      if (valid) {
+        warnings.push(...findTightTravelWarnings(taken, otherShifts, sites))
+        const unusual = findNotUsualSiteWarning(cleaner, site)
+        if (unusual) warnings.push(unusual)
+      }
 
       return {
         cleanerId: cleaner.id,

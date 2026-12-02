@@ -6,12 +6,9 @@ import type { Messages } from './messages'
 export function formatConflict(
   conflict: Conflict,
   cleanerName: string,
-  siteName: string,
   t: Messages,
 ): string {
   switch (conflict.type) {
-    case 'missing_key':
-      return t.missingKey(cleanerName, siteName)
     case 'overlap':
       return t.overlap(
         cleanerName,
@@ -50,10 +47,16 @@ export function formatFitReason(
   }
 }
 
-export function formatSoftWarning(warning: SoftWarning, t: Messages): string {
+export function formatSoftWarning(
+  warning: SoftWarning,
+  siteName: string,
+  t: Messages,
+): string {
   switch (warning.code) {
     case 'tight_travel':
       return t.tightTravel(warning.gapMinutes, warning.fromArea, warning.toArea)
+    case 'not_usual_site':
+      return t.notUsualSite(siteName)
   }
 }
 

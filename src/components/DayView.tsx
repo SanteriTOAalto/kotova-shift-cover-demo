@@ -1,5 +1,4 @@
 import { cleanerName } from '../data/cleaners'
-import { siteName } from '../data/sites'
 import { formatConflict } from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { DayViewModel } from '../view/buildDayViewModel'
@@ -31,12 +30,7 @@ export function DayView({
           <ul>
             {model.conflicts.map((conflict) => (
               <li key={`${conflict.type}-${conflict.shiftIds.join('-')}`}>
-                {formatConflict(
-                  conflict,
-                  cleanerName(conflict.cleanerId),
-                  conflict.type === 'missing_key' ? siteName(conflict.siteId) : '',
-                  t,
-                )}
+                {formatConflict(conflict, cleanerName(conflict.cleanerId), t)}
               </li>
             ))}
           </ul>

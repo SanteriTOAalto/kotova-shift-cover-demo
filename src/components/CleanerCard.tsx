@@ -59,6 +59,7 @@ export function CleanerCard({
             ) : shift.status === 'uncovered' ? (
               <AssignSubstituteControl
                 shiftId={shift.id}
+                siteName={site.name}
                 validSuggestions={validSuggestions}
                 canDelay={canDelay}
                 onAssign={onAssignSubstitute}

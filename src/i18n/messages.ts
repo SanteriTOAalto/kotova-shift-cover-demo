@@ -46,7 +46,7 @@ export interface Messages {
   differentArea: (cleanerArea: string, siteArea: string) => string
   hoursLeft: (amount: string) => string
   tightTravel: (gapMinutes: number, fromArea: string, toArea: string) => string
-  missingKey: (cleaner: string, site: string) => string
+  notUsualSite: (site: string) => string
   overlap: (cleaner: string, aStart: string, aEnd: string, bStart: string, bEnd: string) => string
   overtime: (cleaner: string, worked: string, max: number) => string
   statusLabels: Record<ShiftStatus, string>
@@ -97,7 +97,7 @@ const fi: Messages = {
   hoursLeft: (amount) => `Päivän tunteja jää jäljelle ${amount}.`,
   tightTravel: (gapMinutes, fromArea, toArea) =>
     `Tiukka siirtymä: ${gapMinutes} min (${fromArea} → ${toArea}).`,
-  missingKey: (cleaner, site) => `${cleaner}: ei avainta kohteeseen ${site}.`,
+  notUsualSite: (site) => `Ei vakio kohde (${site}).`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: vuorot ${aStart}–${aEnd} ja ${bStart}–${bEnd} menevät päällekkäin.`,
   overtime: (cleaner, worked, max) =>
@@ -154,7 +154,7 @@ const en: Messages = {
   hoursLeft: (amount) => `${amount} remaining of the daily limit.`,
   tightTravel: (gapMinutes, fromArea, toArea) =>
     `Tight travel: ${gapMinutes} min (${fromArea} → ${toArea}).`,
-  missingKey: (cleaner, site) => `${cleaner}: no key for ${site}.`,
+  notUsualSite: (site) => `Not a usual site (${site}).`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: shifts ${aStart}–${aEnd} and ${bStart}–${bEnd} overlap.`,
   overtime: (cleaner, worked, max) =>

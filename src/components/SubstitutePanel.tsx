@@ -65,7 +65,7 @@ export function SubstitutePanel({
               {suggestion.warnings.length > 0 && (
                 <ul className="soft-warnings">
                   {suggestion.warnings.map((warning) => {
-                    const text = formatSoftWarning(warning, t)
+                    const text = formatSoftWarning(warning, site.name, t)
                     return <li key={text}>{text}</li>
                   })}
                 </ul>
@@ -99,12 +99,7 @@ export function SubstitutePanel({
               <strong>{cleanerName(suggestion.cleanerId)}</strong>
               <ul>
                 {suggestion.conflicts.map((conflict) => {
-                  const text = formatConflict(
-                    conflict,
-                    cleanerName(conflict.cleanerId),
-                    conflict.type === 'missing_key' ? site.name : '',
-                    t,
-                  )
+                  const text = formatConflict(conflict, cleanerName(conflict.cleanerId), t)
                   return <li key={text}>{text}</li>
                 })}
               </ul>
