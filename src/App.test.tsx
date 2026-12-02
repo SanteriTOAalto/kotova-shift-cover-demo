@@ -60,6 +60,8 @@ describe('App UI', () => {
     expect(screen.getAllByRole('button', { name: 'Vahvista sijainen' }).length).toBeGreaterThan(0)
     // Soft only: Siivoaja3 stays assignable for Kamppi despite the Helsinki→Espoo travel warning.
     expect(screen.getByText(/Tiukka siirtymä: 30 min \(Helsinki → Espoo\)/)).toBeInTheDocument()
+    // Soft only: Siivoaja8 stays assignable for Kamppi without the site key.
+    expect(screen.getByText(/Ei vakio kohde \(Kamppi Keskus\)/)).toBeInTheDocument()
   })
 
   it('lets the user pick a substitute from a select and confirm', async () => {
