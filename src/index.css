@@ -304,12 +304,24 @@ summary:focus-visible {
   font-weight: 700;
 }
 
+.none-found-block {
+  display: grid;
+  gap: 0.6rem;
+}
+
 .none-found {
   padding: 0.75rem 1rem;
   border-radius: 6px;
   background: var(--alert-soft);
   color: var(--alert);
   font-weight: 700;
+}
+
+.delay-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
 }
 
 .uncovered summary {

@@ -6,3 +6,11 @@ export {
   TIGHT_TRAVEL_GAP_MINUTES,
 } from './suggestSubstitutes'
 export type { FitReason, SoftWarning, Suggestion, SubstituteResult } from './suggestSubstitutes'
+export {
+  addMinutesToTime,
+  canOfferDelayShift,
+  DELAY_SHIFT_LATEST_END_MINUTES,
+  DELAY_SHIFT_STEP_MINUTES,
+  proposedDelayedTimes,
+  someCleanerHasHoursLeft,
+} from './delayShift'

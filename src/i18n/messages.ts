@@ -27,6 +27,8 @@ export interface Messages {
   chooseSubstitute: string
   confirmAssign: string
   noSubstituteAvailable: string
+  delayShiftLater: (minutes: number) => string
+  delayShiftHint: string
   noShifts: string
   substituteNote: (original: string) => string
   originally: (name: string) => string
@@ -75,6 +77,8 @@ const fi: Messages = {
   chooseSubstitute: 'Valitse sijainen',
   confirmAssign: 'Vahvista',
   noSubstituteAvailable: 'Ei sopivaa sijaista',
+  delayShiftLater: (minutes) => `Siirrä myöhemmäksi (+${minutes} min)`,
+  delayShiftHint: 'Siivoajilla on vielä tunteja jäljellä — kokeile siirtää vuoroa myöhemmäksi.',
   noShifts: 'Ei vuoroja.',
   substituteNote: (original) => `Sijainen (alun perin ${original})`,
   originally: (name) => `alun perin ${name}`,
@@ -130,6 +134,8 @@ const en: Messages = {
   chooseSubstitute: 'Choose substitute',
   confirmAssign: 'Confirm',
   noSubstituteAvailable: 'No suitable substitute',
+  delayShiftLater: (minutes) => `Move later (+${minutes} min)`,
+  delayShiftHint: 'Cleaners still have hours left — try moving the shift later.',
   noShifts: 'No shifts.',
   substituteNote: (original) => `Substitute (originally ${original})`,
   originally: (name) => `originally ${name}`,

@@ -16,4 +16,11 @@ describe('i18n messages', () => {
     expect(formatDate('2026-12-07', 'fi')).toBe('7.12.2026')
     expect(formatDate('2026-12-07', 'en')).toBe('7 Dec 2026')
   })
+
+  it('has FI/EN copy for the delay-later fallback', () => {
+    expect(getMessages('fi').delayShiftLater(60)).toBe('Siirrä myöhemmäksi (+60 min)')
+    expect(getMessages('en').delayShiftLater(60)).toBe('Move later (+60 min)')
+    expect(getMessages('fi').delayShiftHint).toMatch(/tunteja jäljellä/)
+    expect(getMessages('en').delayShiftHint).toMatch(/hours left/)
+  })
 })

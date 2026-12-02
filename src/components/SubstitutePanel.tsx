@@ -6,6 +6,7 @@ import {
   formatSubstituteSummary,
 } from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
+import { DELAY_SHIFT_STEP_MINUTES } from '../logic/delayShift'
 import { formatMinutes } from '../logic/schedule'
 import type { SubstituteResult } from '../logic/suggestSubstitutes'
 import type { Shift, Site } from '../types'
@@ -14,10 +15,19 @@ interface SubstitutePanelProps {
   shift: Shift
   site: Site
   result: SubstituteResult
+  canDelay: boolean
   onConfirm: (cleanerId: string) => void
+  onDelay: () => void
 }
 
-export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePanelProps) {
+export function SubstitutePanel({
+  shift,
+  site,
+  result,
+  canDelay,
+  onConfirm,
+  onDelay,
+}: SubstitutePanelProps) {
   const { t } = useLanguage()
   const valid = result.suggestions.filter((s) => s.valid)
   const invalid = result.suggestions.filter((s) => !s.valid)
@@ -64,9 +74,19 @@ export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePa
           ))}
         </ol>
       ) : (
-        <p className="none-found" role="alert">
-          {summary}
-        </p>
+        <div className="none-found-block">
+          <p className="none-found" role="alert">
+            {summary}
+          </p>
+          {canDelay && (
+            <div className="delay-fallback">
+              <p className="muted">{t.delayShiftHint}</p>
+              <button type="button" onClick={onDelay}>
+                {t.delayShiftLater(DELAY_SHIFT_STEP_MINUTES)}
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       <details open={!result.hasSuitable}>

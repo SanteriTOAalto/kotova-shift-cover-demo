@@ -1,5 +1,6 @@
 import { shifts as seedShifts } from '../data/shifts'
 import type { Shift } from '../types'
+import { DELAY_SHIFT_STEP_MINUTES, proposedDelayedTimes } from './delayShift'
 
 export interface DemoState {
   shifts: Shift[]
@@ -49,4 +50,20 @@ export function assignSubstitute(state: DemoState, shiftId: string, substituteId
     ...next,
     originalCleaners: { ...next.originalCleaners, [shiftId]: shift.cleanerId },
   }
+}
+
+/**
+ * Moves an uncovered shift later by a fixed demo step so ranking can be retried.
+ * No-op when the shift is missing, already covered, or the new end would pass the day cap.
+ */
+export function delayUncoveredShift(
+  state: DemoState,
+  shiftId: string,
+  stepMinutes: number = DELAY_SHIFT_STEP_MINUTES,
+): DemoState {
+  const shift = state.shifts.find((s) => s.id === shiftId)
+  if (!shift || shift.status !== 'uncovered') return state
+  const nextTimes = proposedDelayedTimes(shift, stepMinutes)
+  if (!nextTimes) return state
+  return updateShift(state, shiftId, nextTimes)
 }

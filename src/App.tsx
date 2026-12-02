@@ -10,6 +10,7 @@ import { formatDate } from './i18n/messages'
 import { useLanguage } from './i18n/LanguageContext'
 import {
   assignSubstitute,
+  delayUncoveredShift,
   markCleanerAbsent,
   markShiftDone,
   type DemoState,
@@ -68,6 +69,7 @@ export function App() {
         onConfirmSubstitute={(shiftId, cleanerId) =>
           setState((current) => assignSubstitute(current, shiftId, cleanerId))
         }
+        onDelayShift={(shiftId) => setState((current) => delayUncoveredShift(current, shiftId))}
       />
     </div>
   )

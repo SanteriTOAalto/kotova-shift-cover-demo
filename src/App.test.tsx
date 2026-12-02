@@ -99,6 +99,31 @@ describe('App UI', () => {
     expect(unavailable).toBeDisabled()
   })
 
+  it('offers move-later when Flamingo has no cover, then unlocks a substitute', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.type(screen.getByLabelText('Sähköposti'), 'demo@demo.fi')
+    await user.type(screen.getByLabelText('Salasana'), 'demo')
+    await user.click(screen.getByRole('button', { name: 'Kirjaudu' }))
+
+    const card = screen.getByRole('heading', { name: 'Siivoaja5' }).closest('section') as HTMLElement
+    await user.click(within(card).getByRole('button', { name: 'Merkitse poissaolevaksi' }))
+
+    const flamingoPanel = screen.getByRole('heading', { name: /Flamingo/ }).closest('article') as HTMLElement
+    expect(within(flamingoPanel).getByText(/Ei sopivaa sijaista/)).toBeInTheDocument()
+    expect(within(flamingoPanel).getByText(/tunteja jäljellä/)).toBeInTheDocument()
+
+    // 11:30 → 15:30 clears Jumbo overlap for Siivoaja6
+    for (let i = 0; i < 4; i++) {
+      await user.click(within(flamingoPanel).getByRole('button', { name: /Siirrä myöhemmäksi/ }))
+    }
+
+    expect(within(flamingoPanel).getByText(/alun perin Siivoaja5/)).toHaveTextContent('15:30–19:00')
+    expect(within(flamingoPanel).getByRole('button', { name: 'Vahvista sijainen' })).toBeInTheDocument()
+    expect(within(flamingoPanel).getByText('Siivoaja6')).toBeInTheDocument()
+  })
+
   it('toggles the UI language to English', async () => {
     const user = userEvent.setup()
     renderApp()
