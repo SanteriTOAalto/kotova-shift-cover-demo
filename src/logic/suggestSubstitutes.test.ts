@@ -4,7 +4,11 @@ import { absenceScenarios } from '../data/scenarios'
 import { shifts } from '../data/shifts'
 import { sites } from '../data/sites'
 import type { Shift } from '../types'
-import { suggestSubstitutes } from './suggestSubstitutes'
+import {
+  findTightTravelWarnings,
+  suggestSubstitutes,
+  TIGHT_TRAVEL_GAP_MINUTES,
+} from './suggestSubstitutes'
 
 const getShift = (id: string) => shifts.find((s) => s.id === id)!
 const suggest = (shiftId: string, allShifts: Shift[] = shifts) =>
@@ -135,5 +139,29 @@ describe('suggestSubstitutes: soft warnings', () => {
     const siivoaja2 = suggest('shift-04').suggestions.find((s) => s.cleanerId === 'siivoaja2')!
     expect(siivoaja2.valid).toBe(true)
     expect(siivoaja2.warnings).toEqual([])
+  })
+
+  it(`warns only when the cross-area gap is under ${TIGHT_TRAVEL_GAP_MINUTES} minutes`, () => {
+    const taken: Shift = {
+      id: 'taken',
+      siteId: 'kamppi',
+      cleanerId: 'siivoaja3',
+      date: '2026-12-07',
+      start: '08:00',
+      end: '10:00',
+      status: 'planned',
+    }
+    const nextAt = (start: string): Shift => ({
+      id: 'next',
+      siteId: 'sello',
+      cleanerId: 'siivoaja3',
+      date: '2026-12-07',
+      start,
+      end: '12:00',
+      status: 'planned',
+    })
+
+    expect(findTightTravelWarnings(taken, [nextAt('10:44')], sites)).toHaveLength(1)
+    expect(findTightTravelWarnings(taken, [nextAt('10:45')], sites)).toEqual([])
   })
 })

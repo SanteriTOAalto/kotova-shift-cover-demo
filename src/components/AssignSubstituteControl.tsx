@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cleanerName } from '../data/cleaners'
+import { formatSoftWarning } from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { Suggestion } from '../logic/suggestSubstitutes'
 
@@ -29,6 +30,7 @@ export function AssignSubstituteControl({
   const selectId = `assign-${shiftId}`
   const chosen =
     selectedId && validSuggestions.some((s) => s.cleanerId === selectedId) ? selectedId : defaultId
+  const selected = validSuggestions.find((s) => s.cleanerId === chosen)
 
   return (
     <div className="assign-control">
@@ -56,6 +58,14 @@ export function AssignSubstituteControl({
       >
         {t.confirmAssign}
       </button>
+      {selected && selected.warnings.length > 0 && (
+        <ul className="soft-warnings">
+          {selected.warnings.map((warning) => {
+            const text = formatSoftWarning(warning, t)
+            return <li key={text}>{text}</li>
+          })}
+        </ul>
+      )}
     </div>
   )
 }

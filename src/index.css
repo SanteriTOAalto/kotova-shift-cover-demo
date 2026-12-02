@@ -385,6 +385,12 @@ summary:focus-visible {
   justify-content: flex-end;
 }
 
+.assign-control .soft-warnings {
+  flex: 1 0 100%;
+  text-align: right;
+  margin-top: 0;
+}
+
 .assign-control select {
   font: inherit;
   max-width: 11rem;
