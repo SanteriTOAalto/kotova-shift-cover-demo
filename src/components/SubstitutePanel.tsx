@@ -1,6 +1,12 @@
 import { cleanerName } from '../data/cleaners'
-import { formatConflict, formatFitReason, formatSubstituteSummary } from '../i18n/formatLogic'
+import {
+  formatConflict,
+  formatFitReason,
+  formatSoftWarning,
+  formatSubstituteSummary,
+} from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
+import { DELAY_SHIFT_STEP_MINUTES } from '../logic/delayShift'
 import { formatMinutes } from '../logic/schedule'
 import type { SubstituteResult } from '../logic/suggestSubstitutes'
 import type { Shift, Site } from '../types'
@@ -9,10 +15,19 @@ interface SubstitutePanelProps {
   shift: Shift
   site: Site
   result: SubstituteResult
+  canDelay: boolean
   onConfirm: (cleanerId: string) => void
+  onDelay: () => void
 }
 
-export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePanelProps) {
+export function SubstitutePanel({
+  shift,
+  site,
+  result,
+  canDelay,
+  onConfirm,
+  onDelay,
+}: SubstitutePanelProps) {
   const { t } = useLanguage()
   const valid = result.suggestions.filter((s) => s.valid)
   const invalid = result.suggestions.filter((s) => !s.valid)
@@ -47,13 +62,31 @@ export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePa
                   return <li key={text}>{text}</li>
                 })}
               </ul>
+              {suggestion.warnings.length > 0 && (
+                <ul className="soft-warnings">
+                  {suggestion.warnings.map((warning) => {
+                    const text = formatSoftWarning(warning, site.name, t)
+                    return <li key={text}>{text}</li>
+                  })}
+                </ul>
+              )}
             </li>
           ))}
         </ol>
       ) : (
-        <p className="none-found" role="alert">
-          {summary}
-        </p>
+        <div className="none-found-block">
+          <p className="none-found" role="alert">
+            {summary}
+          </p>
+          {canDelay && (
+            <div className="delay-fallback">
+              <p className="muted">{t.delayShiftHint}</p>
+              <button type="button" onClick={onDelay}>
+                {t.delayShiftLater(DELAY_SHIFT_STEP_MINUTES)}
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       <details open={!result.hasSuitable}>
@@ -66,12 +99,7 @@ export function SubstitutePanel({ shift, site, result, onConfirm }: SubstitutePa
               <strong>{cleanerName(suggestion.cleanerId)}</strong>
               <ul>
                 {suggestion.conflicts.map((conflict) => {
-                  const text = formatConflict(
-                    conflict,
-                    cleanerName(conflict.cleanerId),
-                    conflict.type === 'missing_key' ? site.name : '',
-                    t,
-                  )
+                  const text = formatConflict(conflict, cleanerName(conflict.cleanerId), t)
                   return <li key={text}>{text}</li>
                 })}
               </ul>

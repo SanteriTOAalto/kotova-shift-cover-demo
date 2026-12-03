@@ -6,6 +6,10 @@ export interface Messages {
   brand: string
   appTitle: string
   loginIntro: string
+  /** Recruiter-facing: what problem the demo solves. */
+  appPurpose: string
+  /** Recruiter-facing: demo tech stack, one short sentence. */
+  appStack: string
   email: string
   password: string
   loginButton: string
@@ -27,6 +31,8 @@ export interface Messages {
   chooseSubstitute: string
   confirmAssign: string
   noSubstituteAvailable: string
+  delayShiftLater: (minutes: number) => string
+  delayShiftHint: string
   noShifts: string
   substituteNote: (original: string) => string
   originally: (name: string) => string
@@ -43,7 +49,8 @@ export interface Messages {
   sameArea: (area: string) => string
   differentArea: (cleanerArea: string, siteArea: string) => string
   hoursLeft: (amount: string) => string
-  missingKey: (cleaner: string, site: string) => string
+  tightTravel: (gapMinutes: number, fromArea: string, toArea: string) => string
+  notUsualSite: (site: string) => string
   overlap: (cleaner: string, aStart: string, aEnd: string, bStart: string, bEnd: string) => string
   overtime: (cleaner: string, worked: string, max: number) => string
   statusLabels: Record<ShiftStatus, string>
@@ -53,6 +60,10 @@ const fi: Messages = {
   brand: 'Kotova',
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Kirjaudu sisään nähdäksesi päivän vuorot.',
+  appPurpose:
+    'Kun siivoaja sairastuu, demo ehdottaa sijaisia alueen ja vapaiden tuntien mukaan — pehmeät varoitukset (esim. ei vakio kohde) auttavat valinnassa.',
+  appStack:
+    'Tehty Vitellä, Reactilla ja TypeScriptillä; Vitest, localStorage ja FI/EN-i18n.',
   email: 'Sähköposti',
   password: 'Salasana',
   loginButton: 'Kirjaudu',
@@ -74,6 +85,8 @@ const fi: Messages = {
   chooseSubstitute: 'Valitse sijainen',
   confirmAssign: 'Vahvista',
   noSubstituteAvailable: 'Ei sopivaa sijaista',
+  delayShiftLater: (minutes) => `Siirrä myöhemmäksi (+${minutes} min)`,
+  delayShiftHint: 'Siivoajilla on vielä tunteja jäljellä — kokeile siirtää vuoroa myöhemmäksi.',
   noShifts: 'Ei vuoroja.',
   substituteNote: (original) => `Sijainen (alun perin ${original})`,
   originally: (name) => `alun perin ${name}`,
@@ -90,7 +103,9 @@ const fi: Messages = {
   sameArea: (area) => `Sama alue (${area}).`,
   differentArea: (cleanerArea, siteArea) => `Eri alue (${cleanerArea}), kohde on ${siteArea}.`,
   hoursLeft: (amount) => `Päivän tunteja jää jäljelle ${amount}.`,
-  missingKey: (cleaner, site) => `${cleaner}: ei avainta kohteeseen ${site}.`,
+  tightTravel: (gapMinutes, fromArea, toArea) =>
+    `Tiukka siirtymä: ${gapMinutes} min (${fromArea} → ${toArea}).`,
+  notUsualSite: (site) => `Ei vakio kohde (${site}).`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: vuorot ${aStart}–${aEnd} ja ${bStart}–${bEnd} menevät päällekkäin.`,
   overtime: (cleaner, worked, max) =>
@@ -106,6 +121,9 @@ const en: Messages = {
   brand: 'Kotova',
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Sign in to see today’s shifts.',
+  appPurpose:
+    'When a cleaner calls in sick, the demo ranks substitutes by area and free hours — soft warnings (e.g. not a usual site) help with the choice.',
+  appStack: 'Built with Vite, React, and TypeScript; Vitest, localStorage, and FI/EN i18n.',
   email: 'Email',
   password: 'Password',
   loginButton: 'Sign in',
@@ -127,6 +145,8 @@ const en: Messages = {
   chooseSubstitute: 'Choose substitute',
   confirmAssign: 'Confirm',
   noSubstituteAvailable: 'No suitable substitute',
+  delayShiftLater: (minutes) => `Move later (+${minutes} min)`,
+  delayShiftHint: 'Cleaners still have hours left — try moving the shift later.',
   noShifts: 'No shifts.',
   substituteNote: (original) => `Substitute (originally ${original})`,
   originally: (name) => `originally ${name}`,
@@ -143,7 +163,9 @@ const en: Messages = {
   sameArea: (area) => `Same area (${area}).`,
   differentArea: (cleanerArea, siteArea) => `Different area (${cleanerArea}), site is ${siteArea}.`,
   hoursLeft: (amount) => `${amount} remaining of the daily limit.`,
-  missingKey: (cleaner, site) => `${cleaner}: no key for ${site}.`,
+  tightTravel: (gapMinutes, fromArea, toArea) =>
+    `Tight travel: ${gapMinutes} min (${fromArea} → ${toArea}).`,
+  notUsualSite: (site) => `Not a usual site (${site}).`,
   overlap: (cleaner, aStart, aEnd, bStart, bEnd) =>
     `${cleaner}: shifts ${aStart}–${aEnd} and ${bStart}–${bEnd} overlap.`,
   overtime: (cleaner, worked, max) =>

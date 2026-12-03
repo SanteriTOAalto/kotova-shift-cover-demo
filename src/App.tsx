@@ -10,6 +10,7 @@ import { formatDate } from './i18n/messages'
 import { useLanguage } from './i18n/LanguageContext'
 import {
   assignSubstitute,
+  delayUncoveredShift,
   markCleanerAbsent,
   markShiftDone,
   type DemoState,
@@ -52,6 +53,10 @@ export function App() {
           <p className="eyebrow">{t.brand}</p>
           <h1>{t.appTitle}</h1>
           <p className="muted">{t.dayShifts(formatDate(SEED_DATE, locale))}</p>
+          <div className="app-blurb">
+            <p>{t.appPurpose}</p>
+            <p className="app-blurb-stack">{t.appStack}</p>
+          </div>
         </div>
         <div className="topbar-actions">
           <span className="muted">{DEMO_EMAIL}</span>
@@ -68,6 +73,7 @@ export function App() {
         onConfirmSubstitute={(shiftId, cleanerId) =>
           setState((current) => assignSubstitute(current, shiftId, cleanerId))
         }
+        onDelayShift={(shiftId) => setState((current) => delayUncoveredShift(current, shiftId))}
       />
     </div>
   )

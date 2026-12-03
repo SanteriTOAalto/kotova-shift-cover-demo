@@ -5,12 +5,6 @@ export type ConflictType = Conflict['type']
 
 export type Conflict =
   | {
-      type: 'missing_key'
-      cleanerId: string
-      shiftIds: string[]
-      siteId: string
-    }
-  | {
       type: 'overlap'
       cleanerId: string
       shiftIds: string[]
@@ -28,26 +22,12 @@ export type Conflict =
 export function findConflicts(
   shifts: Shift[],
   cleaners: Cleaner[],
-  sites: Site[],
+  _sites: Site[],
 ): Conflict[] {
   const conflicts: Conflict[] = []
 
   for (const cleaner of cleaners) {
     const own = shifts.filter((s) => s.cleanerId === cleaner.id && isWorked(s))
-
-    for (const shift of own) {
-      const site = sites.find((s) => s.id === shift.siteId)
-      if (!site) continue
-
-      if (site.requiresKey && !cleaner.keys.includes(site.id)) {
-        conflicts.push({
-          type: 'missing_key',
-          cleanerId: cleaner.id,
-          shiftIds: [shift.id],
-          siteId: site.id,
-        })
-      }
-    }
 
     for (let i = 0; i < own.length; i++) {
       for (let j = i + 1; j < own.length; j++) {

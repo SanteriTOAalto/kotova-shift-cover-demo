@@ -9,6 +9,7 @@ interface CleanerCardProps {
   onMarkDone: (shiftId: string) => void
   onMarkAbsent: (cleanerId: string) => void
   onAssignSubstitute: (shiftId: string, cleanerId: string) => void
+  onDelayShift: (shiftId: string) => void
 }
 
 export function CleanerCard({
@@ -16,6 +17,7 @@ export function CleanerCard({
   onMarkDone,
   onMarkAbsent,
   onAssignSubstitute,
+  onDelayShift,
 }: CleanerCardProps) {
   const { t } = useLanguage()
   const { cleaner, absent, workedMinutes, shifts } = card
@@ -37,7 +39,7 @@ export function CleanerCard({
       <p className="hours">{t.hours(formatMinutes(workedMinutes), cleaner.maxHoursPerDay)}</p>
 
       <ul className="shifts">
-        {shifts.map(({ shift, site, originalCleanerId, validSuggestions }) => (
+        {shifts.map(({ shift, site, originalCleanerId, validSuggestions, canDelay }) => (
           <li key={shift.id} className={`shift shift-${shift.status}`}>
             <span className="time">
               {shift.start}–{shift.end}
@@ -57,8 +59,11 @@ export function CleanerCard({
             ) : shift.status === 'uncovered' ? (
               <AssignSubstituteControl
                 shiftId={shift.id}
+                siteName={site.name}
                 validSuggestions={validSuggestions}
+                canDelay={canDelay}
                 onAssign={onAssignSubstitute}
+                onDelay={onDelayShift}
               />
             ) : (
               <span />

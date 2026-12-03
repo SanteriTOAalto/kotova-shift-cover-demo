@@ -4,6 +4,7 @@ import { sites } from '../data/sites'
 import {
   assignSubstitute,
   createInitialState,
+  delayUncoveredShift,
   markCleanerAbsent,
   markShiftDone,
 } from './demoState'
@@ -66,5 +67,12 @@ describe('demoState', () => {
     const state = createInitialState()
     expect(assignSubstitute(state, 'shift-02', 'siivoaja6')).toBe(state)
     expect(markShiftDone(state, 'nope')).toBe(state)
+  })
+
+  it('delays only uncovered shifts', () => {
+    const absent = markCleanerAbsent(createInitialState(), 'siivoaja5')
+    const delayed = delayUncoveredShift(absent, 'shift-14')
+    expect(statusOf(delayed, 'shift-14')).toMatchObject({ start: '12:30', end: '16:00' })
+    expect(delayUncoveredShift(createInitialState(), 'shift-14')).toEqual(createInitialState())
   })
 })

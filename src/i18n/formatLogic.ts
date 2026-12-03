@@ -1,17 +1,14 @@
 import type { Conflict } from '../logic/findConflicts'
 import { formatMinutes } from '../logic/schedule'
-import type { FitReason, SubstituteResult } from '../logic/suggestSubstitutes'
+import type { FitReason, SoftWarning, SubstituteResult } from '../logic/suggestSubstitutes'
 import type { Messages } from './messages'
 
 export function formatConflict(
   conflict: Conflict,
   cleanerName: string,
-  siteName: string,
   t: Messages,
 ): string {
   switch (conflict.type) {
-    case 'missing_key':
-      return t.missingKey(cleanerName, siteName)
     case 'overlap':
       return t.overlap(
         cleanerName,
@@ -47,6 +44,19 @@ export function formatFitReason(
       return t.differentArea(reason.cleanerArea, reason.siteArea)
     case 'hours_left':
       return t.hoursLeft(formatMinutes(reason.remainingMinutes))
+  }
+}
+
+export function formatSoftWarning(
+  warning: SoftWarning,
+  siteName: string,
+  t: Messages,
+): string {
+  switch (warning.code) {
+    case 'tight_travel':
+      return t.tightTravel(warning.gapMinutes, warning.fromArea, warning.toArea)
+    case 'not_usual_site':
+      return t.notUsualSite(siteName)
   }
 }
 

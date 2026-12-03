@@ -1,5 +1,4 @@
 import { cleanerName } from '../data/cleaners'
-import { siteName } from '../data/sites'
 import { formatConflict } from '../i18n/formatLogic'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { DayViewModel } from '../view/buildDayViewModel'
@@ -11,9 +10,16 @@ interface DayViewProps {
   onMarkDone: (shiftId: string) => void
   onMarkAbsent: (cleanerId: string) => void
   onConfirmSubstitute: (shiftId: string, cleanerId: string) => void
+  onDelayShift: (shiftId: string) => void
 }
 
-export function DayView({ model, onMarkDone, onMarkAbsent, onConfirmSubstitute }: DayViewProps) {
+export function DayView({
+  model,
+  onMarkDone,
+  onMarkAbsent,
+  onConfirmSubstitute,
+  onDelayShift,
+}: DayViewProps) {
   const { t } = useLanguage()
 
   return (
@@ -24,12 +30,7 @@ export function DayView({ model, onMarkDone, onMarkAbsent, onConfirmSubstitute }
           <ul>
             {model.conflicts.map((conflict) => (
               <li key={`${conflict.type}-${conflict.shiftIds.join('-')}`}>
-                {formatConflict(
-                  conflict,
-                  cleanerName(conflict.cleanerId),
-                  conflict.type === 'missing_key' ? siteName(conflict.siteId) : '',
-                  t,
-                )}
+                {formatConflict(conflict, cleanerName(conflict.cleanerId), t)}
               </li>
             ))}
           </ul>
@@ -46,7 +47,9 @@ export function DayView({ model, onMarkDone, onMarkAbsent, onConfirmSubstitute }
               shift={panel.shift}
               site={panel.site}
               result={panel.result}
+              canDelay={panel.canDelay}
               onConfirm={(cleanerId) => onConfirmSubstitute(panel.shift.id, cleanerId)}
+              onDelay={() => onDelayShift(panel.shift.id)}
             />
           ))}
         </section>
@@ -62,6 +65,7 @@ export function DayView({ model, onMarkDone, onMarkAbsent, onConfirmSubstitute }
               onMarkDone={onMarkDone}
               onMarkAbsent={onMarkAbsent}
               onAssignSubstitute={onConfirmSubstitute}
+              onDelayShift={onDelayShift}
             />
           ))}
         </div>

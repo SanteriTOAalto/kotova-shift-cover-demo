@@ -147,7 +147,7 @@ summary:focus-visible {
 
 .login-card {
   width: 100%;
-  max-width: 24rem;
+  max-width: 26rem;
   display: grid;
   gap: 1rem;
   padding: 2rem;
@@ -190,6 +190,19 @@ summary:focus-visible {
 .hint {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.app-blurb {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 36rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.app-blurb-stack {
+  font-size: 0.8rem;
 }
 
 /* App shell */
@@ -291,12 +304,37 @@ summary:focus-visible {
   color: var(--done);
 }
 
+.soft-warnings {
+  margin-top: 0.35rem;
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: var(--alert);
+}
+
+.soft-warnings li::before {
+  content: '! ';
+  font-weight: 700;
+}
+
+.none-found-block {
+  display: grid;
+  gap: 0.6rem;
+}
+
 .none-found {
   padding: 0.75rem 1rem;
   border-radius: 6px;
   background: var(--alert-soft);
   color: var(--alert);
   font-weight: 700;
+}
+
+.delay-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
 }
 
 .uncovered summary {
@@ -370,6 +408,12 @@ summary:focus-visible {
   gap: 0.35rem;
   align-items: center;
   justify-content: flex-end;
+}
+
+.assign-control .soft-warnings {
+  flex: 1 0 100%;
+  text-align: right;
+  margin-top: 0;
 }
 
 .assign-control select {

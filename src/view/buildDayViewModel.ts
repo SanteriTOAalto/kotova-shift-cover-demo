@@ -1,4 +1,5 @@
 import type { Cleaner, Shift, Site } from '../types'
+import { canOfferDelayShift } from '../logic/delayShift'
 import type { DemoState } from '../logic/demoState'
 import { findConflicts, type Conflict } from '../logic/findConflicts'
 import { isWorked, shiftMinutes, toMinutes } from '../logic/schedule'
@@ -10,6 +11,8 @@ export interface CleanerShiftRow {
   originalCleanerId?: string
   /** Ranked valid substitutes for uncovered shifts; empty otherwise. */
   validSuggestions: Suggestion[]
+  /** Soft fallback when nobody fits the current slot but someone still has hours left. */
+  canDelay: boolean
 }
 
 export interface CleanerCardModel {
@@ -23,6 +26,7 @@ export interface UncoveredPanelModel {
   shift: Shift
   site: Site
   result: SubstituteResult
+  canDelay: boolean
 }
 
 export interface DayViewModel {
@@ -49,12 +53,15 @@ export function buildDayViewModel(
   const uncoveredPanels: UncoveredPanelModel[] = uncovered.map((shift) => {
     const site = allSites.find((s) => s.id === shift.siteId)!
     const result = suggestSubstitutes(shift, state.shifts, availableCleaners, allSites)
-    return { shift, site, result }
+    const canDelay = canOfferDelayShift(shift, result.hasSuitable, availableCleaners, state.shifts)
+    return { shift, site, result, canDelay }
   })
 
   const validByShiftId: Record<string, Suggestion[]> = {}
+  const canDelayByShiftId: Record<string, boolean> = {}
   for (const panel of uncoveredPanels) {
     validByShiftId[panel.shift.id] = panel.result.suggestions.filter((s) => s.valid)
+    canDelayByShiftId[panel.shift.id] = panel.canDelay
   }
 
   const cleanerCards: CleanerCardModel[] = allCleaners.map((cleaner) => {
@@ -71,6 +78,7 @@ export function buildDayViewModel(
         site: allSites.find((s) => s.id === shift.siteId)!,
         originalCleanerId: state.originalCleaners[shift.id],
         validSuggestions: shift.status === 'uncovered' ? (validByShiftId[shift.id] ?? []) : [],
+        canDelay: shift.status === 'uncovered' ? (canDelayByShiftId[shift.id] ?? false) : false,
       })),
     }
   })
