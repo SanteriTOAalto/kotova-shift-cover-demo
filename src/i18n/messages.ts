@@ -61,7 +61,7 @@ const fi: Messages = {
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Kirjaudu sisään nähdäksesi päivän vuorot.',
   appPurpose:
-    'Kun siivoaja sairastuu, demo ehdottaa sijaisia prioriteettijärjestyksessä — avain, alue ja vapaat tunnit.',
+    'Kun siivoaja sairastuu, demo ehdottaa sijaisia alueen ja vapaiden tuntien mukaan — pehmeät varoitukset (esim. ei vakio kohde) auttavat valinnassa.',
   appStack:
     'Tehty Vitellä, Reactilla ja TypeScriptillä; Vitest, localStorage ja FI/EN-i18n.',
   email: 'Sähköposti',
@@ -122,7 +122,7 @@ const en: Messages = {
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Sign in to see today’s shifts.',
   appPurpose:
-    'When a cleaner calls in sick, the demo ranks substitutes by key, area, and free hours.',
+    'When a cleaner calls in sick, the demo ranks substitutes by area and free hours — soft warnings (e.g. not a usual site) help with the choice.',
   appStack: 'Built with Vite, React, and TypeScript; Vitest, localStorage, and FI/EN i18n.',
   email: 'Email',
   password: 'Password',

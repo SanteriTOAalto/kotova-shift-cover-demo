@@ -27,6 +27,10 @@ describe('i18n messages', () => {
   it('has FI/EN recruiter blurb for purpose and stack', () => {
     expect(getMessages('fi').appPurpose).toMatch(/sairastuu/)
     expect(getMessages('en').appPurpose).toMatch(/sick/)
+    expect(getMessages('fi').appPurpose).toMatch(/alueen ja vapaiden tuntien/)
+    expect(getMessages('en').appPurpose).toMatch(/area and free hours/)
+    expect(getMessages('fi').appPurpose).not.toMatch(/avain/)
+    expect(getMessages('en').appPurpose).not.toMatch(/\bkey\b/)
     expect(getMessages('fi').appStack).toMatch(/Vite/)
     expect(getMessages('en').appStack).toMatch(/Vite/)
     expect(getMessages('fi').appStack).toMatch(/localStorage/)
