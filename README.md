@@ -2,18 +2,13 @@
 
 > English: [README.en.md](README.en.md)
 
-Paikallinen selaindemo: kun siivooja merkitään poissaolevaksi, sovellus nostaa vuorot kattamattomiksi ja ehdottaa sijaisia. Data on kuvitteellista (8 siivoajaa, 15 ostoskeskusta). Ei palvelinta — tila localStoragessa.
+Selaindemo: kun siivooja merkitään poissaolevaksi, sovellus nostaa vuorot kattamattomiksi ja ehdottaa sijaisia. Data on kuvitteellista (8 siivoajaa, 15 ostoskeskusta). Ei palvelinta — tila localStoragessa.
 
 **Ongelma:** aamulla sairastunut siivooja → vuorovastaava tarvitsee nopeasti sijaisen jokaiselle menetetylle vuorolle (avaimet, päällekkäisyydet, päivän tuntirajat).
 
-## Ajaminen
+## Kokeile verkossa
 
-```
-npm install
-npm run dev      # Vite, avaa tulostettu osoite
-npm test         # Vitest
-npm run build    # tyypit + tuotantobuild
-```
+Live: **https://santeritoaalto.github.io/kotova-shift-cover-demo/**
 
 Kirjautuminen: **demo@demo.fi** / **demo** (`src/auth.ts`, ei oikeaa authia).
 
@@ -24,6 +19,17 @@ Kokeile esimerkiksi näin:
 3. Nollaa demodata ja merkitse Siivoaja5 poissaolevaksi. Flamingolle ei löydy yhtään sopivaa sijaista, ja jokaisen hylkäämisen syy näytetään.
 4. Lataa sivu uudelleen: tila säilyy. "Nollaa demodata" palauttaa alkutilan.
 5. Vaihda kieli EN/FI-painikkeella (valinta tallentuu localStorageen).
+
+## Ajaminen paikallisesti
+
+```
+npm install
+npm run dev      # Vite, avaa tulostettu osoite
+npm test         # Vitest
+npm run build    # tyypit + tuotantobuild
+```
+
+Sama kirjautuminen kuin verkossa: **demo@demo.fi** / **demo**.
 
 ## Pääominaisuudet
 

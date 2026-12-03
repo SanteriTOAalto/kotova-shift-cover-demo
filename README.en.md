@@ -2,18 +2,13 @@
 
 > Suomeksi: [README.md](README.md)
 
-Local browser demo: mark a cleaner absent, their shifts become uncovered, and the app ranks substitutes. Fictional data (8 cleaners, 15 malls). No server — state in localStorage.
+Browser demo: mark a cleaner absent, their shifts become uncovered, and the app ranks substitutes. Fictional data (8 cleaners, 15 malls). No server — state in localStorage.
 
 **Problem:** a cleaner calls in sick in the morning; the shift lead needs substitutes fast under key, overlap, and daily hour constraints.
 
-## Run
+## Try it online
 
-```
-npm install
-npm run dev      # Vite; open the printed URL
-npm test         # Vitest
-npm run build    # typecheck + production build
-```
+Live: **https://santeritoaalto.github.io/kotova-shift-cover-demo/**
 
 Login: **demo@demo.fi** / **demo** (`src/auth.ts`; not real auth).
 
@@ -24,6 +19,17 @@ Try it like this, for example:
 3. Reset demo data and mark Siivoaja5 absent. Flamingo has no suitable substitute; each rejection reason is shown.
 4. Reload: state persists. "Reset demo data" restores the start state.
 5. Switch language with the EN/FI button (choice is stored in localStorage).
+
+## Run locally
+
+```
+npm install
+npm run dev      # Vite; open the printed URL
+npm test         # Vitest
+npm run build    # typecheck + production build
+```
+
+Same login as online: **demo@demo.fi** / **demo**.
 
 ## Main features
 
