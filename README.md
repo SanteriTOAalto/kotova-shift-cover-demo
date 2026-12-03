@@ -17,6 +17,14 @@ npm run build    # tyypit + tuotantobuild
 
 Kirjautuminen: **demo@demo.fi** / **demo** (`src/auth.ts`, ei oikeaa authia).
 
+Kokeile esimerkiksi näin:
+
+1. Merkitse vuoro valmiiksi siivoajan kortista.
+2. Merkitse Siivoaja1 poissaolevaksi. Kolme vuoroa muuttuu kattamattomiksi, ja jokaiselle näkyy järjestetyt ehdotukset. Vahvista Kamppi siivoajalle Siivoaja6: Tripla jää sen jälkeen ilman sopivaa sijaista, koska Siivoaja6 ylittäisi 6 tunnin rajansa.
+3. Nollaa demodata ja merkitse Siivoaja5 poissaolevaksi. Flamingolle ei löydy yhtään sopivaa sijaista, ja jokaisen hylkäämisen syy näytetään.
+4. Lataa sivu uudelleen: tila säilyy. "Nollaa demodata" palauttaa alkutilan.
+5. Vaihda kieli EN/FI-painikkeella (valinta tallentuu localStorageen).
+
 ## Pääominaisuudet
 
 - **Poissaolo → peitto** — poissaolo muuttaa suunnitellut vuorot kattamattomiksi; vahvistus palauttaa vuoron `planned`-tilaan uudella tekijällä.

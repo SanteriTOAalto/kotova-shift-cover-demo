@@ -17,6 +17,14 @@ npm run build    # typecheck + production build
 
 Login: **demo@demo.fi** / **demo** (`src/auth.ts`; not real auth).
 
+Try it like this, for example:
+
+1. Mark a shift done from a cleaner card.
+2. Mark Siivoaja1 absent. Three shifts become uncovered with ranked suggestions. Confirm Kamppi for Siivoaja6: Tripla then has no suitable substitute because Siivoaja6 would exceed their 6 h limit.
+3. Reset demo data and mark Siivoaja5 absent. Flamingo has no suitable substitute; each rejection reason is shown.
+4. Reload: state persists. "Reset demo data" restores the start state.
+5. Switch language with the EN/FI button (choice is stored in localStorage).
+
 ## Main features
 
 - **Absence → cover** — absence turns planned shifts uncovered; confirming a substitute returns the shift to `planned` with a new cleaner.
