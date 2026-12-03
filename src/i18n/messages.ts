@@ -6,6 +6,10 @@ export interface Messages {
   brand: string
   appTitle: string
   loginIntro: string
+  /** Recruiter-facing: what problem the demo solves. */
+  appPurpose: string
+  /** Recruiter-facing: demo tech stack, one short sentence. */
+  appStack: string
   email: string
   password: string
   loginButton: string
@@ -56,6 +60,10 @@ const fi: Messages = {
   brand: 'Kotova',
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Kirjaudu sisään nähdäksesi päivän vuorot.',
+  appPurpose:
+    'Kun siivoaja sairastuu, demo ehdottaa sijaisia prioriteettijärjestyksessä — avain, alue ja vapaat tunnit.',
+  appStack:
+    'Tehty Vitellä, Reactilla ja TypeScriptillä; Vitest, localStorage ja FI/EN-i18n.',
   email: 'Sähköposti',
   password: 'Salasana',
   loginButton: 'Kirjaudu',
@@ -113,6 +121,9 @@ const en: Messages = {
   brand: 'Kotova',
   appTitle: 'Kotova shift cover demo',
   loginIntro: 'Sign in to see today’s shifts.',
+  appPurpose:
+    'When a cleaner calls in sick, the demo ranks substitutes by key, area, and free hours.',
+  appStack: 'Built with Vite, React, and TypeScript; Vitest, localStorage, and FI/EN i18n.',
   email: 'Email',
   password: 'Password',
   loginButton: 'Sign in',

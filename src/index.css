@@ -147,7 +147,7 @@ summary:focus-visible {
 
 .login-card {
   width: 100%;
-  max-width: 24rem;
+  max-width: 26rem;
   display: grid;
   gap: 1rem;
   padding: 2rem;
@@ -190,6 +190,19 @@ summary:focus-visible {
 .hint {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.app-blurb {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 36rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.app-blurb-stack {
+  font-size: 0.8rem;
 }
 
 /* App shell */

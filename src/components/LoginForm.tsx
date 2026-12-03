@@ -28,6 +28,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         </div>
         <h1>{t.appTitle}</h1>
         <p className="muted">{t.loginIntro}</p>
+        <div className="app-blurb">
+          <p>{t.appPurpose}</p>
+          <p className="app-blurb-stack">{t.appStack}</p>
+        </div>
 
         <label>
           {t.email}
